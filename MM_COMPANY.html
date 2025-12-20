@@ -1,0 +1,1237 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moments &amp; Miles - Turn Journeys into Memories</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Poppins:wght@300;400;500;600;700&display=swap');
+    
+    body {
+      box-sizing: border-box;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    .font-display {
+      font-family: 'Playfair Display', serif;
+    }
+    
+    .font-body {
+      font-family: 'Poppins', sans-serif;
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-20px);
+      }
+    }
+    
+    @keyframes shimmer {
+      0% {
+        background-position: -1000px 0;
+      }
+      100% {
+        background-position: 1000px 0;
+      }
+    }
+    
+    @keyframes progressRing {
+      0% {
+        width: 0%;
+      }
+      100% {
+        width: 100%;
+      }
+    }
+    
+    @keyframes twinkle {
+      0%, 100% {
+        opacity: 0.3;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.2);
+      }
+    }
+    
+    /* Stars */
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle 3s ease-in-out infinite;
+      box-shadow: 0 0 4px rgba(255, 255, 255, 0.8);
+    }
+    
+    #globe-canvas {
+      width: 100%;
+      height: 100%;
+    }
+    
+    .progress-bar {
+      animation: progressRing 10s ease-in-out forwards;
+    }
+    
+    .animate-fade-in-up {
+      animation: fadeInUp 0.8s ease-out forwards;
+    }
+    
+    .animate-float {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .hero-gradient {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .card-hover {
+      transition: all 0.3s ease;
+    }
+    
+    .card-hover:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+    
+    .shimmer {
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      background-size: 1000px 100%;
+      animation: shimmer 2s infinite;
+    }
+    
+    .scroll-reveal {
+      opacity: 0;
+      transform: translateY(50px);
+      transition: all 0.6s ease-out;
+    }
+    
+    .scroll-reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+      transform: scale(1.05);
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+    
+    .destination-card {
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .destination-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.7) 100%);
+      z-index: 1;
+    }
+    
+    .destination-card .content {
+      position: relative;
+      z-index: 2;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full font-body overflow-auto"><!-- Loading Screen -->
+  <div id="loading-screen" class="fixed inset-0 z-[9999] bg-gradient-to-br from-[#0a1628] via-[#1a2744] to-[#0d1b2a] flex flex-col items-center justify-center overflow-hidden"><!-- Stars Background -->
+   <div class="absolute inset-0 overflow-hidden">
+    <div class="star" style="top: 10%; left: 15%; animation-delay: 0s;"></div>
+    <div class="star" style="top: 20%; left: 80%; animation-delay: 0.5s;"></div>
+    <div class="star" style="top: 60%; left: 10%; animation-delay: 1s;"></div>
+    <div class="star" style="top: 70%; left: 85%; animation-delay: 1.5s;"></div>
+    <div class="star" style="top: 30%; left: 50%; animation-delay: 0.8s;"></div>
+    <div class="star" style="top: 80%; left: 60%; animation-delay: 1.2s;"></div>
+    <div class="star" style="top: 15%; left: 40%; animation-delay: 0.3s;"></div>
+    <div class="star" style="top: 50%; left: 90%; animation-delay: 1.8s;"></div>
+    <div class="star" style="top: 25%; left: 25%; animation-delay: 0.6s;"></div>
+    <div class="star" style="top: 65%; left: 70%; animation-delay: 1.4s;"></div>
+    <div class="star" style="top: 45%; left: 35%; animation-delay: 0.9s;"></div>
+    <div class="star" style="top: 85%; left: 20%; animation-delay: 1.7s;"></div>
+   </div>
+   <div class="text-center relative z-10"><!-- 3D Globe Container -->
+    <div class="relative w-full h-96 mx-auto mb-12">
+     <canvas id="globe-canvas"></canvas>
+    </div><!-- Brand Name -->
+    <h2 class="text-4xl md:text-5xl font-display font-bold text-white mb-4">Moments &amp; Miles</h2>
+    <p class="text-xl text-blue-200 mb-8">Connecting the world, one journey at a time</p><!-- Progress Bar -->
+    <div class="w-64 h-1 bg-white/10 rounded-full mx-auto overflow-hidden">
+     <div class="progress-bar h-full bg-gradient-to-r from-blue-400 to-cyan-300 rounded-full shadow-lg shadow-blue-500/50"></div>
+    </div>
+   </div>
+  </div>
+  <div class="w-full h-full bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50"><!-- Navigation -->
+   <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="flex justify-between items-center h-20">
+      <div class="flex items-center space-x-2"><span class="text-3xl">✈️</span>
+       <h1 class="text-2xl md:text-3xl font-display font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">Moments &amp; Miles</h1>
+      </div>
+      <div class="hidden md:flex space-x-8"><a href="#home" class="nav-link text-gray-700 hover:text-purple-600 font-medium transition-colors">Home</a> <a href="#about" class="nav-link text-gray-700 hover:text-purple-600 font-medium transition-colors">About</a> <a href="#services" class="nav-link text-gray-700 hover:text-purple-600 font-medium transition-colors">Services</a> <a href="#destinations" class="nav-link text-gray-700 hover:text-purple-600 font-medium transition-colors">Destinations</a> <a href="#testimonials" class="nav-link text-gray-700 hover:text-purple-600 font-medium transition-colors">Testimonials</a> <a href="#contact" class="nav-link text-gray-700 hover:text-purple-600 font-medium transition-colors">Contact</a>
+      </div><button id="mobile-menu-btn" class="md:hidden text-gray-700 text-2xl"> <i class="fas fa-bars"></i> </button>
+     </div>
+    </div>
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-200">
+     <div class="px-4 py-4 space-y-3"><a href="#home" class="block text-gray-700 hover:text-purple-600 font-medium">Home</a> <a href="#about" class="block text-gray-700 hover:text-purple-600 font-medium">About</a> <a href="#services" class="block text-gray-700 hover:text-purple-600 font-medium">Services</a> <a href="#destinations" class="block text-gray-700 hover:text-purple-600 font-medium">Destinations</a> <a href="#testimonials" class="block text-gray-700 hover:text-purple-600 font-medium">Testimonials</a> <a href="#contact" class="block text-gray-700 hover:text-purple-600 font-medium">Contact</a>
+     </div>
+    </div>
+   </nav><!-- Hero Section -->
+   <section id="home" class="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
+    <div class="absolute inset-0 hero-gradient opacity-90"></div><!-- Animated Background Elements -->
+    <div class="absolute inset-0 overflow-hidden">
+     <div class="absolute top-20 left-10 text-6xl opacity-20 animate-float">
+      🏝️
+     </div>
+     <div class="absolute top-40 right-20 text-7xl opacity-20 animate-float" style="animation-delay: 0.5s">
+      🗻
+     </div>
+     <div class="absolute bottom-40 left-1/4 text-5xl opacity-20 animate-float" style="animation-delay: 1s">
+      🎒
+     </div>
+     <div class="absolute bottom-20 right-1/3 text-6xl opacity-20 animate-float" style="animation-delay: 1.5s">
+      🌍
+     </div>
+    </div>
+    <div class="relative z-10 text-center px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+     <div class="animate-fade-in-up">
+      <h2 id="hero-tagline" class="text-4xl sm:text-5xl md:text-7xl font-display font-black text-white mb-6 leading-tight">Turning Journeys into Memories</h2>
+      <p id="hero-subtitle" class="text-xl sm:text-2xl md:text-3xl text-white/90 mb-10 font-light">Your adventure starts here ✨</p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center items-center"><button class="btn-primary text-white px-8 py-4 rounded-full text-lg font-semibold shadow-2xl"> <i class="fas fa-map-marked-alt mr-2"></i> Plan Your Trip </button> <button class="bg-white text-purple-600 px-8 py-4 rounded-full text-lg font-semibold shadow-2xl hover:bg-gray-50 transition-all hover:scale-105"> <i class="fas fa-compass mr-2"></i> Explore Packages </button>
+      </div>
+     </div>
+    </div><!-- Scroll Indicator -->
+    <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce"><i class="fas fa-chevron-down text-white text-3xl"></i>
+    </div>
+   </section><!-- About Section -->
+   <section id="about" class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="text-center mb-16 scroll-reveal">
+      <h2 id="about-title" class="text-4xl md:text-5xl font-display font-bold text-gray-900 mb-4">About Moments &amp; Miles</h2>
+      <div class="w-24 h-1 bg-gradient-to-r from-purple-600 to-pink-600 mx-auto mb-6"></div>
+      <p id="about-description" class="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">We're passionate travelers who turned our love for exploration into a mission: creating unforgettable experiences. From the moment you dream of a destination to the moment you return home, we handle every detail with care, creativity, and expertise.</p>
+     </div>
+     <div class="grid md:grid-cols-3 gap-8">
+      <div class="text-center scroll-reveal card-hover bg-gradient-to-br from-purple-50 to-pink-50 p-8 rounded-2xl">
+       <div class="text-6xl mb-4">
+        🌍
+       </div>
+       <h3 class="text-2xl font-display font-bold text-gray-900 mb-3">Global Reach</h3>
+       <p class="text-gray-600">Destinations across 6 continents, handpicked for unforgettable experiences</p>
+      </div>
+      <div class="text-center scroll-reveal card-hover bg-gradient-to-br from-blue-50 to-purple-50 p-8 rounded-2xl" style="animation-delay: 0.2s">
+       <div class="text-6xl mb-4">
+        ⭐
+       </div>
+       <h3 class="text-2xl font-display font-bold text-gray-900 mb-3">5-Star Service</h3>
+       <p class="text-gray-600">Personalized planning and 24/7 support throughout your journey</p>
+      </div>
+      <div class="text-center scroll-reveal card-hover bg-gradient-to-br from-pink-50 to-yellow-50 p-8 rounded-2xl" style="animation-delay: 0.4s">
+       <div class="text-6xl mb-4">
+        💝
+       </div>
+       <h3 class="text-2xl font-display font-bold text-gray-900 mb-3">Made with Love</h3>
+       <p class="text-gray-600">Every itinerary crafted with passion and attention to detail</p>
+      </div>
+     </div>
+    </div>
+   </section><!-- Services Section -->
+   <section id="services" class="py-20 bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="text-center mb-16 scroll-reveal">
+      <h2 class="text-4xl md:text-5xl font-display font-bold text-gray-900 mb-4">Our Services</h2>
+      <div class="w-24 h-1 bg-gradient-to-r from-purple-600 to-pink-600 mx-auto mb-6"></div>
+      <p class="text-xl text-gray-600 max-w-3xl mx-auto">Your complete travel companion, handling everything from A to Z</p>
+     </div>
+     <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div class="bg-white rounded-2xl p-8 shadow-lg card-hover scroll-reveal cursor-pointer service-card" data-service="trip-planning">
+       <div class="text-5xl mb-4">
+        🗺️
+       </div>
+       <h3 class="text-2xl font-bold text-gray-900 mb-3">Complete Trip Planning</h3>
+       <p class="text-gray-600">From initial concept to final itinerary, we plan every detail of your perfect vacation</p>
+       <div class="mt-4 text-purple-600 font-semibold">
+        Click to explore →
+       </div>
+      </div>
+      <div class="bg-white rounded-2xl p-8 shadow-lg card-hover scroll-reveal cursor-pointer service-card" style="animation-delay: 0.1s" data-service="transportation">
+       <div class="text-5xl mb-4">
+        ✈️
+       </div>
+       <h3 class="text-2xl font-bold text-gray-900 mb-3">Travel &amp; Transportation</h3>
+       <p class="text-gray-600">Flights, trains, transfers, and local transport - all arranged seamlessly</p>
+       <div class="mt-4 text-purple-600 font-semibold">
+        Click to explore →
+       </div>
+      </div>
+      <div class="bg-white rounded-2xl p-8 shadow-lg card-hover scroll-reveal cursor-pointer service-card" style="animation-delay: 0.2s" data-service="food">
+       <div class="text-5xl mb-4">
+        🍜
+       </div>
+       <h3 class="text-2xl font-bold text-gray-900 mb-3">Food &amp; Cuisine</h3>
+       <p class="text-gray-600">Authentic local dining experiences and culinary adventures at every destination</p>
+       <div class="mt-4 text-purple-600 font-semibold">
+        Click to explore →
+       </div>
+      </div>
+      <div class="bg-white rounded-2xl p-8 shadow-lg card-hover scroll-reveal cursor-pointer service-card" style="animation-delay: 0.3s" data-service="accommodation">
+       <div class="text-5xl mb-4">
+        🏨
+       </div>
+       <h3 class="text-2xl font-bold text-gray-900 mb-3">Accommodation</h3>
+       <p class="text-gray-600">Handpicked hotels, resorts, and unique stays that match your style</p>
+       <div class="mt-4 text-purple-600 font-semibold">
+        Click to explore →
+       </div>
+      </div>
+      <div class="bg-white rounded-2xl p-8 shadow-lg card-hover scroll-reveal cursor-pointer service-card" style="animation-delay: 0.4s" data-service="entertainment">
+       <div class="text-5xl mb-4">
+        🎭
+       </div>
+       <h3 class="text-2xl font-bold text-gray-900 mb-3">Entertainment</h3>
+       <p class="text-gray-600">Shows, events, and activities curated for unforgettable moments</p>
+       <div class="mt-4 text-purple-600 font-semibold">
+        Click to explore →
+       </div>
+      </div>
+      <div class="bg-white rounded-2xl p-8 shadow-lg card-hover scroll-reveal cursor-pointer service-card" style="animation-delay: 0.5s" data-service="custom">
+       <div class="text-5xl mb-4">
+        🎯
+       </div>
+       <h3 class="text-2xl font-bold text-gray-900 mb-3">Custom Packages</h3>
+       <p class="text-gray-600">Tailor-made itineraries designed around your dreams and preferences</p>
+       <div class="mt-4 text-purple-600 font-semibold">
+        Click to explore →
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Destinations Section -->
+   <section id="destinations" class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="text-center mb-16 scroll-reveal">
+      <h2 class="text-4xl md:text-5xl font-display font-bold text-gray-900 mb-4">Popular Destinations</h2>
+      <div class="w-24 h-1 bg-gradient-to-r from-purple-600 to-pink-600 mx-auto mb-6"></div>
+      <p class="text-xl text-gray-600 max-w-3xl mx-auto">Explore our handpicked destinations around the world</p>
+     </div>
+     <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div class="destination-card bg-gradient-to-br from-blue-400 to-blue-600 rounded-2xl overflow-hidden shadow-xl card-hover scroll-reveal h-96 flex flex-col justify-end p-8">
+       <div class="content">
+        <div class="text-5xl mb-3">
+         🗼
+        </div>
+        <h3 class="text-3xl font-display font-bold text-white mb-2">Paris, France</h3>
+        <p class="text-white/90 mb-4">7 Days | Starting at $2,499</p>
+        <p class="text-white/80 mb-4">Eiffel Tower, Louvre, Seine River Cruise, Fine Dining</p><button class="bg-white text-blue-600 px-6 py-2 rounded-full font-semibold hover:bg-blue-50 transition-colors"> View Package </button>
+       </div>
+      </div>
+      <div class="destination-card bg-gradient-to-br from-orange-400 to-red-600 rounded-2xl overflow-hidden shadow-xl card-hover scroll-reveal h-96 flex flex-col justify-end p-8" style="animation-delay: 0.1s">
+       <div class="content">
+        <div class="text-5xl mb-3">
+         🏝️
+        </div>
+        <h3 class="text-3xl font-display font-bold text-white mb-2">Bali, Indonesia</h3>
+        <p class="text-white/90 mb-4">10 Days | Starting at $1,899</p>
+        <p class="text-white/80 mb-4">Beach Resorts, Temples, Rice Terraces, Spa Experiences</p><button class="bg-white text-red-600 px-6 py-2 rounded-full font-semibold hover:bg-red-50 transition-colors"> View Package </button>
+       </div>
+      </div>
+      <div class="destination-card bg-gradient-to-br from-purple-400 to-pink-600 rounded-2xl overflow-hidden shadow-xl card-hover scroll-reveal h-96 flex flex-col justify-end p-8" style="animation-delay: 0.2s">
+       <div class="content">
+        <div class="text-5xl mb-3">
+         🗻
+        </div>
+        <h3 class="text-3xl font-display font-bold text-white mb-2">Tokyo, Japan</h3>
+        <p class="text-white/90 mb-4">8 Days | Starting at $3,299</p>
+        <p class="text-white/80 mb-4">Cherry Blossoms, Temples, Sushi, Modern Culture</p><button class="bg-white text-purple-600 px-6 py-2 rounded-full font-semibold hover:bg-purple-50 transition-colors"> View Package </button>
+       </div>
+      </div>
+      <div class="destination-card bg-gradient-to-br from-green-400 to-teal-600 rounded-2xl overflow-hidden shadow-xl card-hover scroll-reveal h-96 flex flex-col justify-end p-8" style="animation-delay: 0.3s">
+       <div class="content">
+        <div class="text-5xl mb-3">
+         🦁
+        </div>
+        <h3 class="text-3xl font-display font-bold text-white mb-2">Safari, Kenya</h3>
+        <p class="text-white/90 mb-4">12 Days | Starting at $4,599</p>
+        <p class="text-white/80 mb-4">Wildlife Safari, Maasai Culture, Luxury Camps</p><button class="bg-white text-green-600 px-6 py-2 rounded-full font-semibold hover:bg-green-50 transition-colors"> View Package </button>
+       </div>
+      </div>
+      <div class="destination-card bg-gradient-to-br from-yellow-400 to-orange-600 rounded-2xl overflow-hidden shadow-xl card-hover scroll-reveal h-96 flex flex-col justify-end p-8" style="animation-delay: 0.4s">
+       <div class="content">
+        <div class="text-5xl mb-3">
+         🏛️
+        </div>
+        <h3 class="text-3xl font-display font-bold text-white mb-2">Rome, Italy</h3>
+        <p class="text-white/90 mb-4">6 Days | Starting at $2,199</p>
+        <p class="text-white/80 mb-4">Colosseum, Vatican, Pasta Making, Ancient History</p><button class="bg-white text-orange-600 px-6 py-2 rounded-full font-semibold hover:bg-orange-50 transition-colors"> View Package </button>
+       </div>
+      </div>
+      <div class="destination-card bg-gradient-to-br from-cyan-400 to-blue-600 rounded-2xl overflow-hidden shadow-xl card-hover scroll-reveal h-96 flex flex-col justify-end p-8" style="animation-delay: 0.5s">
+       <div class="content">
+        <div class="text-5xl mb-3">
+         🏔️
+        </div>
+        <h3 class="text-3xl font-display font-bold text-white mb-2">Swiss Alps</h3>
+        <p class="text-white/90 mb-4">9 Days | Starting at $3,799</p>
+        <p class="text-white/80 mb-4">Mountain Views, Skiing, Chocolate Tours, Scenic Trains</p><button class="bg-white text-cyan-600 px-6 py-2 rounded-full font-semibold hover:bg-cyan-50 transition-colors"> View Package </button>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Why Choose Us Section -->
+   <section class="py-20 gradient-bg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="text-center mb-16 scroll-reveal">
+      <h2 class="text-4xl md:text-5xl font-display font-bold text-white mb-4">Why Choose Us</h2>
+      <div class="w-24 h-1 bg-white mx-auto mb-6"></div>
+      <p class="text-xl text-white/90 max-w-3xl mx-auto">Making your travel dreams come true, one journey at a time</p>
+     </div>
+     <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div class="text-center scroll-reveal">
+       <div class="bg-white rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6 shadow-xl"><span class="text-5xl">🎯</span>
+       </div>
+       <h3 class="text-2xl font-bold text-white mb-3">One-Stop Solution</h3>
+       <p class="text-white/80">Everything you need for your trip in one place - no stress, just excitement</p>
+      </div>
+      <div class="text-center scroll-reveal" style="animation-delay: 0.1s">
+       <div class="bg-white rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6 shadow-xl"><span class="text-5xl">👨‍✈️</span>
+       </div>
+       <h3 class="text-2xl font-bold text-white mb-3">Expert Planning</h3>
+       <p class="text-white/80">Years of experience crafting perfect itineraries for travelers like you</p>
+      </div>
+      <div class="text-center scroll-reveal" style="animation-delay: 0.2s">
+       <div class="bg-white rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6 shadow-xl"><span class="text-5xl">📞</span>
+       </div>
+       <h3 class="text-2xl font-bold text-white mb-3">24/7 Support</h3>
+       <p class="text-white/80">We're always here for you, wherever you are in the world</p>
+      </div>
+      <div class="text-center scroll-reveal" style="animation-delay: 0.3s">
+       <div class="bg-white rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6 shadow-xl"><span class="text-5xl">✨</span>
+       </div>
+       <h3 class="text-2xl font-bold text-white mb-3">Personalized Trips</h3>
+       <p class="text-white/80">Every journey is unique, designed specifically for your preferences</p>
+      </div>
+     </div>
+    </div>
+   </section><!-- Testimonials Section -->
+   <section id="testimonials" class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="text-center mb-16 scroll-reveal">
+      <h2 class="text-4xl md:text-5xl font-display font-bold text-gray-900 mb-4">What Our Travelers Say</h2>
+      <div class="w-24 h-1 bg-gradient-to-r from-purple-600 to-pink-600 mx-auto mb-6"></div>
+      <p class="text-xl text-gray-600 max-w-3xl mx-auto">Real stories from real adventurers</p>
+     </div>
+     <div class="grid md:grid-cols-3 gap-8">
+      <div class="bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl p-8 shadow-lg card-hover scroll-reveal">
+       <div class="flex items-center mb-4">
+        <div class="w-16 h-16 bg-gradient-to-br from-purple-400 to-pink-400 rounded-full flex items-center justify-center text-2xl mr-4">
+         👩
+        </div>
+        <div>
+         <h4 class="font-bold text-gray-900 text-lg">Sarah Johnson</h4>
+         <div class="text-yellow-500">
+          ⭐⭐⭐⭐⭐
+         </div>
+        </div>
+       </div>
+       <p class="text-gray-600 italic">"Our Bali trip was absolutely magical! Every detail was perfect, from the boutique hotels to the private temple tours. Moments &amp; Miles made our honeymoon unforgettable!"</p>
+      </div>
+      <div class="bg-gradient-to-br from-blue-50 to-purple-50 rounded-2xl p-8 shadow-lg card-hover scroll-reveal" style="animation-delay: 0.1s">
+       <div class="flex items-center mb-4">
+        <div class="w-16 h-16 bg-gradient-to-br from-blue-400 to-purple-400 rounded-full flex items-center justify-center text-2xl mr-4">
+         👨
+        </div>
+        <div>
+         <h4 class="font-bold text-gray-900 text-lg">Michael Chen</h4>
+         <div class="text-yellow-500">
+          ⭐⭐⭐⭐⭐
+         </div>
+        </div>
+       </div>
+       <p class="text-gray-600 italic">"The Kenya safari exceeded all expectations. The team handled everything seamlessly, and their local connections made the experience truly authentic. Best vacation ever!"</p>
+      </div>
+      <div class="bg-gradient-to-br from-pink-50 to-yellow-50 rounded-2xl p-8 shadow-lg card-hover scroll-reveal" style="animation-delay: 0.2s">
+       <div class="flex items-center mb-4">
+        <div class="w-16 h-16 bg-gradient-to-br from-pink-400 to-yellow-400 rounded-full flex items-center justify-center text-2xl mr-4">
+         👩
+        </div>
+        <div>
+         <h4 class="font-bold text-gray-900 text-lg">Emma Rodriguez</h4>
+         <div class="text-yellow-500">
+          ⭐⭐⭐⭐⭐
+         </div>
+        </div>
+       </div>
+       <p class="text-gray-600 italic">"I was hesitant about traveling solo, but Moments &amp; Miles made me feel safe and supported every step. Their 24/7 support was invaluable. Thank you for an incredible European adventure!"</p>
+      </div>
+     </div>
+    </div>
+   </section><!-- Contact Section -->
+   <section id="contact" class="py-20 bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="text-center mb-16 scroll-reveal">
+      <h2 class="text-4xl md:text-5xl font-display font-bold text-gray-900 mb-4">Get in Touch</h2>
+      <div class="w-24 h-1 bg-gradient-to-r from-purple-600 to-pink-600 mx-auto mb-6"></div>
+      <p class="text-xl text-gray-600">Ready to start your adventure? Let's plan your perfect trip!</p>
+     </div>
+     <div class="bg-white rounded-2xl shadow-2xl p-8 md:p-12 scroll-reveal">
+      <form id="contact-form" class="space-y-6">
+       <div class="grid md:grid-cols-2 gap-6">
+        <div><label for="name" class="block text-gray-700 font-semibold mb-2">Your Name</label> <input type="text" id="name" name="name" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600 transition-all">
+        </div>
+        <div><label for="email" class="block text-gray-700 font-semibold mb-2">Email Address</label> <input type="email" id="email" name="email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600 transition-all">
+        </div>
+       </div>
+       <div><label for="destination" class="block text-gray-700 font-semibold mb-2">Dream Destination</label> <input type="text" id="destination" name="destination" placeholder="Where would you like to go?" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600 transition-all">
+       </div>
+       <div><label for="message" class="block text-gray-700 font-semibold mb-2">Tell us about your travel plans</label> <textarea id="message" name="message" rows="5" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600 transition-all"></textarea>
+       </div><button type="submit" class="w-full btn-primary text-white py-4 rounded-lg text-lg font-semibold shadow-xl"> <i class="fas fa-paper-plane mr-2"></i> Send Message </button>
+      </form>
+      <div id="form-success" class="hidden mt-6 p-4 bg-green-100 border border-green-400 text-green-700 rounded-lg text-center"><i class="fas fa-check-circle mr-2"></i> Thank you! We'll be in touch soon to start planning your adventure!
+      </div>
+      <div class="mt-12 pt-8 border-t border-gray-200">
+       <div class="grid md:grid-cols-3 gap-6 text-center">
+        <div>
+         <div class="text-3xl mb-2">
+          📧
+         </div>
+         <h4 class="font-semibold text-gray-900 mb-1">Email</h4>
+         <p id="contact-email" class="text-gray-600">hello@momentsandmiles.com</p>
+        </div>
+        <div>
+         <div class="text-3xl mb-2">
+          📱
+         </div>
+         <h4 class="font-semibold text-gray-900 mb-1">Phone</h4>
+         <p id="contact-phone" class="text-gray-600">+1 (555) 123-4567</p>
+        </div>
+        <div>
+         <div class="text-3xl mb-2">
+          🌐
+         </div>
+         <h4 class="font-semibold text-gray-900 mb-1">Follow Us</h4>
+         <div class="flex justify-center space-x-4 mt-2"><a href="#" target="_blank" rel="noopener noreferrer" class="text-purple-600 hover:text-purple-700 text-xl transition-colors"> <i class="fab fa-instagram"></i> </a> <a href="#" target="_blank" rel="noopener noreferrer" class="text-purple-600 hover:text-purple-700 text-xl transition-colors"> <i class="fab fa-facebook"></i> </a> <a href="#" target="_blank" rel="noopener noreferrer" class="text-purple-600 hover:text-purple-700 text-xl transition-colors"> <i class="fab fa-twitter"></i> </a>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Service Detail Modal -->
+   <div id="service-modal" class="fixed inset-0 z-[100] hidden">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" id="modal-backdrop"></div>
+    <div class="absolute inset-0 flex items-center justify-center p-4 overflow-y-auto">
+     <div class="relative bg-white rounded-3xl shadow-2xl max-w-4xl w-full my-8 transform transition-all" id="modal-content"><button id="close-modal" class="absolute top-6 right-6 text-gray-400 hover:text-gray-600 text-3xl z-10"> <i class="fas fa-times"></i> </button>
+      <div id="modal-body"></div>
+     </div>
+    </div>
+   </div><!-- Footer -->
+   <footer class="gradient-bg py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="text-center">
+      <div class="flex items-center justify-center space-x-2 mb-4"><span class="text-4xl">✈️</span>
+       <h3 class="text-3xl font-display font-bold text-white">Moments &amp; Miles</h3>
+      </div>
+      <p id="footer-text" class="text-white/80 mb-6">© 2024 Moments &amp; Miles. All rights reserved. Making memories, one mile at a time.</p>
+      <div class="flex justify-center space-x-6"><a href="#home" class="text-white/80 hover:text-white transition-colors">Home</a> <a href="#about" class="text-white/80 hover:text-white transition-colors">About</a> <a href="#services" class="text-white/80 hover:text-white transition-colors">Services</a> <a href="#destinations" class="text-white/80 hover:text-white transition-colors">Destinations</a> <a href="#contact" class="text-white/80 hover:text-white transition-colors">Contact</a>
+      </div>
+     </div>
+    </div>
+   </footer>
+  </div>
+  <script>
+    // Enhanced Three.js 3D Globe Animation - Flying from Bottom to Top
+    let scene, camera, renderer, globe, airplane, flightPath;
+    let startMarker, endMarker, startGlow, endGlow;
+    let animationProgress = 0;
+    const ANIMATION_DURATION = 12; // seconds for complete upward flight
+
+    // Sydney (bottom hemisphere) to London (top hemisphere)
+    const START_LAT = -33.8688, START_LON = 151.2093; // Sydney
+    const END_LAT = 51.5074, END_LON = -0.1278; // London
+    
+    function initGlobe() {
+      const canvas = document.getElementById('globe-canvas');
+      const container = canvas.parentElement;
+      
+      // Scene
+      scene = new THREE.Scene();
+      scene.fog = new THREE.Fog(0x0a1628, 10, 50);
+      
+      // Camera
+      camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.1, 1000);
+      camera.position.set(0, 0, 6);
+      
+      // Renderer with shadows
+      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      
+      // Enhanced lighting
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+      scene.add(ambientLight);
+      
+      const mainLight = new THREE.DirectionalLight(0xffffff, 1.2);
+      mainLight.position.set(5, 3, 5);
+      mainLight.castShadow = true;
+      mainLight.shadow.mapSize.width = 2048;
+      mainLight.shadow.mapSize.height = 2048;
+      scene.add(mainLight);
+      
+      const backLight = new THREE.DirectionalLight(0x4a90e2, 0.6);
+      backLight.position.set(-5, -2, -5);
+      scene.add(backLight);
+      
+      const rimLight = new THREE.DirectionalLight(0x667eea, 0.8);
+      rimLight.position.set(0, 5, -3);
+      scene.add(rimLight);
+      
+      createGlobe();
+      createMarkers();
+      createFlightPath();
+      createAirplane();
+      animate();
+      
+      window.addEventListener('resize', onWindowResize);
+    }
+    
+    function createGlobe() {
+      const globeGeometry = new THREE.SphereGeometry(2, 64, 64);
+      const oceanMaterial = new THREE.MeshPhongMaterial({
+        color: 0x1e40af,
+        emissive: 0x0a1e3f,
+        specular: 0x4a90e2,
+        shininess: 25
+      });
+      
+      globe = new THREE.Mesh(globeGeometry, oceanMaterial);
+      globe.castShadow = true;
+      globe.receiveShadow = true;
+      scene.add(globe);
+      
+      // Continents
+      const continents = [
+        { lat: 45, lon: -100, size: 0.5, color: 0x059669 },
+        { lat: 60, lon: -95, size: 0.35, color: 0x047857 },
+        { lat: 30, lon: -110, size: 0.4, color: 0x10b981 },
+        { lat: -10, lon: -60, size: 0.45, color: 0x059669 },
+        { lat: -25, lon: -55, size: 0.35, color: 0x047857 },
+        { lat: 50, lon: 10, size: 0.35, color: 0x10b981 },
+        { lat: 55, lon: 25, size: 0.25, color: 0x059669 },
+        { lat: 5, lon: 20, size: 0.5, color: 0x047857 },
+        { lat: -15, lon: 25, size: 0.45, color: 0x059669 },
+        { lat: -30, lon: 28, size: 0.3, color: 0x10b981 },
+        { lat: 30, lon: 90, size: 0.55, color: 0x047857 },
+        { lat: 50, lon: 100, size: 0.45, color: 0x059669 },
+        { lat: 20, lon: 75, size: 0.4, color: 0x10b981 },
+        { lat: 60, lon: 80, size: 0.5, color: 0x047857 },
+        { lat: -25, lon: 135, size: 0.38, color: 0x059669 },
+        { lat: 5, lon: 110, size: 0.28, color: 0x10b981 },
+        { lat: 15, lon: 105, size: 0.25, color: 0x047857 }
+      ];
+      
+      continents.forEach(cont => {
+        const landGeom = new THREE.CircleGeometry(cont.size, 32);
+        const landMat = new THREE.MeshPhongMaterial({
+          color: cont.color,
+          transparent: true,
+          opacity: 0.85,
+          side: THREE.DoubleSide,
+          emissive: cont.color,
+          emissiveIntensity: 0.1
+        });
+        const land = new THREE.Mesh(landGeom, landMat);
+        const pos = latLonToVector3(cont.lat, cont.lon, 2.02);
+        land.position.copy(pos);
+        land.lookAt(0, 0, 0);
+        globe.add(land);
+      });
+      
+      // Atmospheric glow
+      const glowGeometry = new THREE.SphereGeometry(2.15, 32, 32);
+      const glowMaterial = new THREE.ShaderMaterial({
+        uniforms: { c: { value: 0.4 }, p: { value: 6.0 } },
+        vertexShader: `
+          varying vec3 vNormal;
+          void main() {
+            vNormal = normalize(normalMatrix * normal);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float c;
+          uniform float p;
+          varying vec3 vNormal;
+          void main() {
+            float intensity = pow(c - dot(vNormal, vec3(0.0, 0.0, 1.0)), p);
+            gl_FragColor = vec4(0.2, 0.5, 1.0, 1.0) * intensity;
+          }
+        `,
+        side: THREE.BackSide,
+        blending: THREE.AdditiveBlending,
+        transparent: true
+      });
+      const glow = new THREE.Mesh(glowGeometry, glowMaterial);
+      scene.add(glow);
+      
+      // Clouds
+      const cloudGeometry = new THREE.SphereGeometry(2.05, 64, 64);
+      const cloudMaterial = new THREE.MeshPhongMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.12,
+        side: THREE.DoubleSide
+      });
+      const clouds = new THREE.Mesh(cloudGeometry, cloudMaterial);
+      globe.add(clouds);
+    }
+    
+    function createMarkers() {
+      const startPos = latLonToVector3(START_LAT, START_LON, 2.08);
+      const markerGeom = new THREE.ConeGeometry(0.08, 0.2, 8);
+      const markerMat = new THREE.MeshPhongMaterial({
+        color: 0xff3b3b,
+        emissive: 0xff0000,
+        emissiveIntensity: 0.5,
+        shininess: 100
+      });
+      
+      startMarker = new THREE.Mesh(markerGeom, markerMat);
+      startMarker.position.copy(startPos);
+      startMarker.lookAt(0, 0, 0);
+      startMarker.rotateX(Math.PI);
+      globe.add(startMarker);
+      
+      const glowGeom = new THREE.RingGeometry(0.1, 0.14, 32);
+      const glowMat = new THREE.MeshBasicMaterial({
+        color: 0xff3b3b,
+        transparent: true,
+        opacity: 0.6,
+        side: THREE.DoubleSide
+      });
+      startGlow = new THREE.Mesh(glowGeom, glowMat);
+      startGlow.position.copy(startPos);
+      startGlow.lookAt(0, 0, 0);
+      globe.add(startGlow);
+      
+      const endPos = latLonToVector3(END_LAT, END_LON, 2.08);
+      endMarker = new THREE.Mesh(markerGeom, markerMat.clone());
+      endMarker.position.copy(endPos);
+      endMarker.lookAt(0, 0, 0);
+      endMarker.rotateX(Math.PI);
+      globe.add(endMarker);
+      
+      endGlow = new THREE.Mesh(glowGeom, glowMat.clone());
+      endGlow.position.copy(endPos);
+      endGlow.lookAt(0, 0, 0);
+      globe.add(endGlow);
+    }
+    
+    function createFlightPath() {
+      const startPos = latLonToVector3(START_LAT, START_LON, 2.08);
+      const endPos = latLonToVector3(END_LAT, END_LON, 2.08);
+      const pathPoints = [];
+      
+      for (let i = 0; i <= 100; i++) {
+        const t = i / 100;
+        const point = getFlightArcPoint(startPos, endPos, t, 1.5);
+        pathPoints.push(point);
+      }
+      
+      const pathGeometry = new THREE.BufferGeometry().setFromPoints(pathPoints);
+      const pathMaterial = new THREE.LineBasicMaterial({
+        color: 0x60a5fa,
+        transparent: true,
+        opacity: 0.7,
+        linewidth: 3
+      });
+      flightPath = new THREE.Line(pathGeometry, pathMaterial);
+      scene.add(flightPath);
+      
+      const tubeGeometry = new THREE.TubeGeometry(
+        new THREE.CatmullRomCurve3(pathPoints),
+        100, 0.015, 8, false
+      );
+      const tubeMaterial = new THREE.MeshBasicMaterial({
+        color: 0x3b82f6,
+        transparent: true,
+        opacity: 0.4
+      });
+      const tube = new THREE.Mesh(tubeGeometry, tubeMaterial);
+      scene.add(tube);
+    }
+    
+    function createAirplane() {
+      airplane = new THREE.Group();
+      
+      // Fuselage
+      const fuselageGeom = new THREE.CylinderGeometry(0.05, 0.05, 0.3, 16);
+      const fuselageMat = new THREE.MeshPhongMaterial({
+        color: 0xe0e7ff,
+        shininess: 90,
+        specular: 0xffffff
+      });
+      const fuselage = new THREE.Mesh(fuselageGeom, fuselageMat);
+      fuselage.rotation.z = Math.PI / 2;
+      fuselage.castShadow = true;
+      airplane.add(fuselage);
+      
+      // Nose
+      const noseGeom = new THREE.ConeGeometry(0.05, 0.12, 16);
+      const noseMat = new THREE.MeshPhongMaterial({
+        color: 0xbfdbfe,
+        shininess: 100
+      });
+      const nose = new THREE.Mesh(noseGeom, noseMat);
+      nose.rotation.z = -Math.PI / 2;
+      nose.position.x = 0.21;
+      nose.castShadow = true;
+      airplane.add(nose);
+      
+      // Wings
+      const wingGeom = new THREE.BoxGeometry(0.12, 0.45, 0.03);
+      const wingMat = new THREE.MeshPhongMaterial({
+        color: 0x93c5fd,
+        shininess: 80
+      });
+      const wings = new THREE.Mesh(wingGeom, wingMat);
+      wings.position.x = -0.02;
+      wings.castShadow = true;
+      airplane.add(wings);
+      
+      // Tail
+      const tailWingGeom = new THREE.BoxGeometry(0.08, 0.25, 0.02);
+      const tailWings = new THREE.Mesh(tailWingGeom, wingMat.clone());
+      tailWings.position.x = -0.13;
+      tailWings.castShadow = true;
+      airplane.add(tailWings);
+      
+      // Vertical stabilizer
+      const stabGeom = new THREE.BoxGeometry(0.03, 0.12, 0.08);
+      const stab = new THREE.Mesh(stabGeom, wingMat.clone());
+      stab.position.set(-0.13, 0.08, 0);
+      stab.castShadow = true;
+      airplane.add(stab);
+      
+      // Engines
+      const engineGeom = new THREE.CylinderGeometry(0.025, 0.025, 0.08, 12);
+      const engineMat = new THREE.MeshPhongMaterial({
+        color: 0x475569,
+        shininess: 100
+      });
+      const engine1 = new THREE.Mesh(engineGeom, engineMat);
+      engine1.rotation.z = Math.PI / 2;
+      engine1.position.set(0, 0.15, 0);
+      airplane.add(engine1);
+      
+      const engine2 = new THREE.Mesh(engineGeom, engineMat);
+      engine2.rotation.z = Math.PI / 2;
+      engine2.position.set(0, -0.15, 0);
+      airplane.add(engine2);
+      
+      // Windows
+      for (let i = 0; i < 8; i++) {
+        const windowGeom = new THREE.CircleGeometry(0.015, 8);
+        const windowMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+        const window1 = new THREE.Mesh(windowGeom, windowMat);
+        window1.position.set(0.1 - i * 0.03, 0.052, 0);
+        airplane.add(window1);
+      }
+      
+      airplane.scale.set(1.2, 1.2, 1.2);
+      scene.add(airplane);
+    }
+    
+    function latLonToVector3(lat, lon, radius) {
+      const phi = (90 - lat) * (Math.PI / 180);
+      const theta = (lon + 180) * (Math.PI / 180);
+      const x = -(radius * Math.sin(phi) * Math.cos(theta));
+      const y = radius * Math.cos(phi);
+      const z = radius * Math.sin(phi) * Math.sin(theta);
+      return new THREE.Vector3(x, y, z);
+    }
+    
+    function getFlightArcPoint(start, end, t, heightFactor) {
+      const current = new THREE.Vector3().lerpVectors(start, end, t);
+      const mid = new THREE.Vector3().addVectors(start, end).multiplyScalar(0.5);
+      const up = mid.clone().normalize();
+      const arcHeight = Math.sin(t * Math.PI) * heightFactor;
+      const offset = up.multiplyScalar(arcHeight);
+      return current.add(offset);
+    }
+    
+    function animate() {
+      requestAnimationFrame(animate);
+      
+      globe.rotation.y += 0.001;
+      
+      const pulseScale = 1 + Math.sin(Date.now() * 0.003) * 0.2;
+      if (startGlow) startGlow.scale.set(pulseScale, pulseScale, 1);
+      if (endGlow) endGlow.scale.set(pulseScale, pulseScale, 1);
+      
+      animationProgress += 0.016 / ANIMATION_DURATION;
+      if (animationProgress > 1) animationProgress = 0;
+      
+      if (airplane) {
+        const startPos = latLonToVector3(START_LAT, START_LON, 2.08);
+        const endPos = latLonToVector3(END_LAT, END_LON, 2.08);
+        const planePos = getFlightArcPoint(startPos, endPos, animationProgress, 1.5);
+        airplane.position.copy(planePos);
+        
+        const nextT = Math.min(animationProgress + 0.01, 1);
+        const nextPos = getFlightArcPoint(startPos, endPos, nextT, 1.5);
+        const direction = new THREE.Vector3().subVectors(nextPos, planePos).normalize();
+        const up = planePos.clone().normalize();
+        const right = new THREE.Vector3().crossVectors(up, direction).normalize();
+        const correctedUp = new THREE.Vector3().crossVectors(direction, right);
+        
+        const rotationMatrix = new THREE.Matrix4();
+        rotationMatrix.makeBasis(direction, correctedUp, right);
+        airplane.quaternion.setFromRotationMatrix(rotationMatrix);
+        
+        const bankAngle = Math.sin(animationProgress * Math.PI * 2) * 0.15;
+        airplane.rotateZ(bankAngle);
+        
+        if (animationProgress < 0.08) {
+          airplane.scale.setScalar(1.2 * (animationProgress / 0.08));
+        } else if (animationProgress > 0.92) {
+          airplane.scale.setScalar(1.2 * ((1 - animationProgress) / 0.08));
+        } else {
+          airplane.scale.setScalar(1.2);
+        }
+      }
+      
+      renderer.render(scene, camera);
+    }
+    
+    function onWindowResize() {
+      const canvas = document.getElementById('globe-canvas');
+      const container = canvas.parentElement;
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      initGlobe();
+    });
+
+    const defaultConfig = {
+      hero_tagline: "Turning Journeys into Memories",
+      hero_subtitle: "Your adventure starts here ✨",
+      about_title: "About Moments & Miles",
+      about_description: "We're passionate travelers who turned our love for exploration into a mission: creating unforgettable experiences. From the moment you dream of a destination to the moment you return home, we handle every detail with care, creativity, and expertise.",
+      contact_email: "hello@momentsandmiles.com",
+      contact_phone: "+1 (555) 123-4567",
+      footer_text: "© 2024 Moments & Miles. All rights reserved. Making memories, one mile at a time."
+    };
+
+    async function onConfigChange(config) {
+      document.getElementById('hero-tagline').textContent = config.hero_tagline || defaultConfig.hero_tagline;
+      document.getElementById('hero-subtitle').textContent = config.hero_subtitle || defaultConfig.hero_subtitle;
+      document.getElementById('about-title').textContent = config.about_title || defaultConfig.about_title;
+      document.getElementById('about-description').textContent = config.about_description || defaultConfig.about_description;
+      document.getElementById('contact-email').textContent = config.contact_email || defaultConfig.contact_email;
+      document.getElementById('contact-phone').textContent = config.contact_phone || defaultConfig.contact_phone;
+      document.getElementById('footer-text').textContent = config.footer_text || defaultConfig.footer_text;
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ["hero_tagline", config.hero_tagline || defaultConfig.hero_tagline],
+        ["hero_subtitle", config.hero_subtitle || defaultConfig.hero_subtitle],
+        ["about_title", config.about_title || defaultConfig.about_title],
+        ["about_description", config.about_description || defaultConfig.about_description],
+        ["contact_email", config.contact_email || defaultConfig.contact_email],
+        ["contact_phone", config.contact_phone || defaultConfig.contact_phone],
+        ["footer_text", config.footer_text || defaultConfig.footer_text]
+      ]);
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+
+    // Loading screen - hide after 10 seconds
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const loadingScreen = document.getElementById('loading-screen');
+        loadingScreen.style.opacity = '0';
+        loadingScreen.style.transition = 'opacity 0.5s ease';
+        setTimeout(() => {
+          loadingScreen.style.display = 'none';
+        }, 500);
+      }, 10000);
+    });
+
+    // Service detail content
+    const serviceDetails = {
+      'trip-planning': {
+        emoji: '🗺️',
+        title: 'Complete Trip Planning',
+        description: 'Let us handle every aspect of your journey from start to finish',
+        features: [
+          { icon: '📋', title: 'Detailed Itineraries', desc: 'Day-by-day plans with timings, locations, and activities' },
+          { icon: '💰', title: 'Budget Management', desc: 'Transparent pricing and cost optimization for your trip' },
+          { icon: '📱', title: 'Mobile App Access', desc: 'All your trip details in one convenient mobile app' },
+          { icon: '🎫', title: 'Booking Management', desc: 'We handle all reservations and confirmations' }
+        ]
+      },
+      'transportation': {
+        emoji: '✈️',
+        title: 'Travel & Transportation',
+        description: 'Seamless connections from door to door',
+        features: [
+          { icon: '✈️', title: 'Flight Bookings', desc: 'Best routes and competitive prices for domestic and international flights' },
+          { icon: '🚗', title: 'Airport Transfers', desc: 'Private cars and shuttles waiting for you upon arrival' },
+          { icon: '🚆', title: 'Train & Bus', desc: 'Comfortable ground transportation between destinations' },
+          { icon: '🚕', title: 'Local Transport', desc: 'Taxis, rentals, and guided transport throughout your stay' }
+        ]
+      },
+      'food': {
+        emoji: '🍜',
+        title: 'Food & Cuisine Experiences',
+        description: 'Taste the world with curated culinary adventures',
+        features: [
+          { icon: '🍽️', title: 'Restaurant Reservations', desc: 'Tables at the finest local restaurants and hidden gems' },
+          { icon: '👨‍🍳', title: 'Cooking Classes', desc: 'Learn authentic recipes from local chefs' },
+          { icon: '🍷', title: 'Food Tours', desc: 'Guided culinary walks through markets and neighborhoods' },
+          { icon: '🥘', title: 'Traditional Dining', desc: 'Authentic home-cooked meals with local families' },
+          { icon: '🍕', title: 'Street Food Adventures', desc: 'Safe and delicious street food experiences' },
+          { icon: '🎂', title: 'Special Occasions', desc: 'Romantic dinners, birthday celebrations, and more' }
+        ],
+        gallery: ['🍱', '🍝', '🍜', '🥘', '🍕', '🍣', '🥗', '🍰']
+      },
+      'accommodation': {
+        emoji: '🏨',
+        title: 'Accommodation',
+        description: 'Rest and recharge in carefully selected stays',
+        features: [
+          { icon: '🏨', title: 'Luxury Hotels', desc: '5-star properties with world-class amenities' },
+          { icon: '🏡', title: 'Boutique Stays', desc: 'Unique properties with local character' },
+          { icon: '🏖️', title: 'Beach Resorts', desc: 'Oceanfront paradise with all-inclusive options' },
+          { icon: '🏔️', title: 'Mountain Lodges', desc: 'Cozy retreats with stunning views' }
+        ]
+      },
+      'entertainment': {
+        emoji: '🎭',
+        title: 'Entertainment & Activities',
+        description: 'Unforgettable experiences and adventures',
+        features: [
+          { icon: '🎭', title: 'Shows & Events', desc: 'Theater, concerts, and cultural performances' },
+          { icon: '🎢', title: 'Adventure Sports', desc: 'Zip-lining, diving, hiking, and more' },
+          { icon: '🏛️', title: 'Cultural Tours', desc: 'Museums, galleries, and historical sites' },
+          { icon: '🎉', title: 'Local Festivals', desc: 'Authentic cultural celebrations and events' }
+        ]
+      },
+      'custom': {
+        emoji: '🎯',
+        title: 'Custom Packages',
+        description: 'Your dream trip, exactly as you imagine it',
+        features: [
+          { icon: '💭', title: 'Dream Consultation', desc: 'Share your vision and we make it reality' },
+          { icon: '🎨', title: 'Flexible Itineraries', desc: 'Change plans on the fly with our support' },
+          { icon: '👥', title: 'Group Trips', desc: 'Special arrangements for families and groups' },
+          { icon: '💍', title: 'Special Occasions', desc: 'Honeymoons, anniversaries, and milestone celebrations' }
+        ]
+      }
+    };
+
+    // Service card click handlers
+    const serviceCards = document.querySelectorAll('.service-card');
+    const serviceModal = document.getElementById('service-modal');
+    const modalBody = document.getElementById('modal-body');
+    const closeModal = document.getElementById('close-modal');
+    const modalBackdrop = document.getElementById('modal-backdrop');
+
+    serviceCards.forEach(card => {
+      card.addEventListener('click', () => {
+        const serviceType = card.dataset.service;
+        const service = serviceDetails[serviceType];
+        
+        let modalHTML = `
+          <div class="p-8 md:p-12">
+            <div class="text-center mb-8">
+              <div class="text-7xl mb-4">${service.emoji}</div>
+              <h2 class="text-4xl font-display font-bold text-gray-900 mb-4">${service.title}</h2>
+              <p class="text-xl text-gray-600">${service.description}</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-6 mb-8">
+              ${service.features.map(feature => `
+                <div class="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-6 card-hover">
+                  <div class="text-4xl mb-3">${feature.icon}</div>
+                  <h3 class="text-xl font-bold text-gray-900 mb-2">${feature.title}</h3>
+                  <p class="text-gray-600">${feature.desc}</p>
+                </div>
+              `).join('')}
+            </div>`;
+        
+        if (service.gallery) {
+          modalHTML += `
+            <div class="border-t border-gray-200 pt-8">
+              <h3 class="text-2xl font-bold text-gray-900 mb-6 text-center">Culinary Delights Await</h3>
+              <div class="grid grid-cols-4 gap-4">
+                ${service.gallery.map(emoji => `
+                  <div class="bg-white rounded-lg p-6 text-center text-5xl shadow-md card-hover">
+                    ${emoji}
+                  </div>
+                `).join('')}
+              </div>
+            </div>`;
+        }
+        
+        modalHTML += `
+            <div class="text-center mt-8">
+              <button class="btn-primary text-white px-8 py-4 rounded-full text-lg font-semibold shadow-xl">
+                <i class="fas fa-calendar-check mr-2"></i>
+                Book This Service
+              </button>
+            </div>
+          </div>
+        `;
+        
+        modalBody.innerHTML = modalHTML;
+        serviceModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      });
+    });
+
+    closeModal.addEventListener('click', () => {
+      serviceModal.classList.add('hidden');
+      document.body.style.overflow = 'auto';
+    });
+
+    modalBackdrop.addEventListener('click', () => {
+      serviceModal.classList.add('hidden');
+      document.body.style.overflow = 'auto';
+    });
+
+    // Mobile menu toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // Close mobile menu when clicking a link
+    const mobileLinks = mobileMenu.querySelectorAll('a');
+    mobileLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+      });
+    });
+
+    // Smooth scrolling for navigation links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+          });
+        }
+      });
+    });
+
+    // Scroll reveal animation
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.scroll-reveal').forEach(el => {
+      observer.observe(el);
+    });
+
+    // Contact form handling
+    const contactForm = document.getElementById('contact-form');
+    const formSuccess = document.getElementById('form-success');
+    
+    contactForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      formSuccess.classList.remove('hidden');
+      contactForm.reset();
+      setTimeout(() => {
+        formSuccess.classList.add('hidden');
+      }, 5000);
+    });
+
+    // Navbar background on scroll
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) {
+        navbar.classList.add('shadow-lg');
+      } else {
+        navbar.classList.remove('shadow-lg');
+      }
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b087db070d5c195',t:'MTc2NjE2Mzk5MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
